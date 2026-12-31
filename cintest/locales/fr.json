@@ -732,5 +732,6 @@
  "{0}_{1} contains \"{2}\": choose a text common to all accounts instead": "{0}_{1} contient « {2} » : choisissez plutôt un texte commun à tous les comptes",
  "{0}_{1}: no stable landmark found, its selector depends on the structure of the page": "{0}_{1} : aucun repère stable trouvé, son sélecteur dépend de la structure de la page",
  "{0}_{1}: technical selector, keep it only if it is useful": "{0}_{1} : sélecteur technique, gardez-le seulement s'il est utile",
- "{0}{1} request(s)": "{0}{1} requête(s)"
+ "{0}{1} request(s)": "{0}{1} requête(s)",
+ "The element is there, but the action could not finish in time. The page may be slow or still loading: see the video, or increase timeout_seconds in config.yaml.": "L'élément est bien là, mais l'action n'a pas pu finir à temps. La page est peut-être lente ou encore en chargement : regardez la vidéo, ou augmentez timeout_seconds dans config.yaml."
 }

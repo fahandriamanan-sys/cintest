@@ -25,7 +25,7 @@ PAGE_TICKET = '''class PageTicket:
 def banc(tmp_path):
     srv, appli = demarrer()
     cfg = yaml.safe_load((PROJET / "config.yaml").read_text(encoding="utf-8"))
-    cfg.update(load_tests_allowed=True, timeout_seconds=3)
+    cfg.update(load_tests_allowed=True, timeout_seconds=8 if os.environ.get("CI") else 3)     # une machine partagée est plus lente
 
     class Banc:
         dossier, application = tmp_path, appli

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from http import HTTPStatus
 from pathlib import Path
+from statistics import median
 from urllib.parse import parse_qsl, quote, quote_plus, urlsplit
 
 import yaml
@@ -287,15 +288,26 @@ ARRIERE_PLAN = "background"
 def _declencheurs(echanges: list, moments: list[tuple]) -> list[str]:
     """Action qui précède chaque requête. "" = ouverture de la page. Une requête envoyée à intervalle régulier,
     comme un compteur de notifications, n'appartient à aucune action."""
+    def precedent(e):
+        return next((i for i in range(len(moments) - 1, -1, -1) if moments[i][0] <= e.debut + 0.005), -1)
+
     reponse, par_cle = [], {}
     for e in echanges:
         # L'heure du navigateur et celle de la capture diffèrent de quelques millisecondes.
-        reponse.append(next((a for t, a in reversed(moments) if t <= e.debut + 0.005), ""))
-        par_cle.setdefault((e.methode, generaliser(e.chemin)), []).append(e.debut)
+        i = precedent(e)
+        reponse.append(moments[i][1] if i >= 0 else "")
+        par_cle.setdefault((e.methode, generaliser(e.chemin)), []).append((e.debut, i))
     for i, e in enumerate(echanges):
-        t = sorted(par_cle[(e.methode, generaliser(e.chemin))])
-        ecarts = [b - a for a, b in zip(t, t[1:])]
-        if e.methode == "GET" and len(ecarts) >= 3 and min(ecarts) > 0.5 and max(ecarts) - min(ecarts) < 0.15 * max(ecarts):
+        siennes = sorted(par_cle[(e.methode, generaliser(e.chemin))])
+        ecarts = [b[0] - a[0] for a, b in zip(siennes, siennes[1:])]
+        if e.methode != "GET" or len(ecarts) < 3:
+            continue
+        rythme = median(ecarts)
+        regulier = min(ecarts) > 0.5 and max(ecarts) - min(ecarts) < 0.15 * max(ecarts)
+        # Sur un ordinateur lent, le rythme varie. Preuve de plus demandée : la requête repart sans nouvelle action.
+        repart = len({x[1] for x in siennes}) < len(siennes)
+        presque = rythme > 0.5 and sum(abs(x - rythme) for x in ecarts) / len(ecarts) < 0.25 * rythme
+        if regulier or repart and presque:
             reponse[i] = ARRIERE_PLAN
     return reponse
 

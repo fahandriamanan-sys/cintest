@@ -38,6 +38,9 @@ def expliquer(erreur: str, assertion: bool, selecteur: str) -> tuple[str, str]:
         return INCERTAIN, (tr("The element is there but disabled. A step or a required data may be missing before it."))
     if "element is not visible" in e:
         return INCERTAIN, tr("The element exists but is hidden. A step may be missing to show it.")
+    if "timeout" in e and "locator resolved to" in e:
+        return INCERTAIN, tr("The element is there, but the action could not finish in time. The page may b"
+                             "e slow or still loading: see the video, or increase timeout_seconds in config.yaml.")
     if "timeout" in e:
         return INCERTAIN, (tr("Element not found. First check the selector{0}, then see in the video whether the application is on "
                               "the right screen.", ou))

@@ -4,6 +4,8 @@
 
 - With a visible browser, a message shown for a short time was sometimes missed: checks are no longer slowed down.
 - An HTTP code is read again when all the responses have arrived, so that a late error cannot be missed.
+- On a slow computer, requests sent automatically by the page are no longer attributed to a click.
+- "Element not found" is no longer said when the element is there but the page is too slow.
 - On Windows, paths are shown the same way as on other systems.
 - Links to the source code and to the page where problems are reported.
 

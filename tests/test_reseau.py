@@ -128,6 +128,24 @@ def test_statut_en_erreur(ticket, code, origine):
     assert "détail de la panne" in ticket.rapport() and f"HTTP : {code}" in ticket.sortie
 
 
+def test_requete_automatique_sur_ordinateur_lent():
+    from types import SimpleNamespace
+
+    def trouver(instants, moments):
+        return reseau._declencheurs([SimpleNamespace(methode="GET", chemin="/api/x", debut=t) for t in instants], moments)
+    clics = [(0.1, "a"), (1.0, "b"), (2.0, "z")]
+    assert set(trouver([0.6, 1.2, 1.95, 2.4, 3.0, 3.75], clics)) == {reseau.ARRIERE_PLAN}
+    # une requête envoyée une seule fois par clic appartient à ce clic, même si les clics sont presque réguliers
+    assert trouver([0.1, 0.9, 1.5, 2.3], [(0.1, "a"), (0.9, "b"), (1.5, "c"), (2.3, "d")]) == ["a", "b", "c", "d"]
+
+
+def test_element_trouve_mais_action_trop_longue():
+    from cintest import diagnostic
+    trouve = "Timeout 3000ms exceeded.\nCall log:\n - waiting for locator\n - locator resolved to <button>"
+    assert "timeout_seconds" in diagnostic.expliquer(trouve, False, "")[1]
+    assert "timeout_seconds" not in diagnostic.expliquer("Timeout 3000ms exceeded. waiting for locator", False, "")[1]
+
+
 def test_derniere_reponse_en_erreur(ticket, monkeypatch):
     """Trois envois : la dernière réponse arrive après les autres et en erreur. Le test ne doit pas réussir."""
     import time
