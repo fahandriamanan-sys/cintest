@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cintest: record a web journey once, replay it as tests | Faharetana</title>
+<meta name="description" content="Cintest is a free Python tool for testers: record a journey in your web application once, then replay it as functional tests and load tests. Created by DIMBINIAINA ANDRIAMANANA Faharetana Tsiory.">
+<meta name="author" content="DIMBINIAINA ANDRIAMANANA Faharetana Tsiory">
+<link rel="canonical" href="https://fahandriamanan-sys.github.io/cintest/">
+<link rel="alternate" hreflang="en" href="https://fahandriamanan-sys.github.io/cintest/">
+<link rel="alternate" hreflang="fr" href="https://fahandriamanan-sys.github.io/cintest/fr/">
+<link rel="alternate" hreflang="x-default" href="https://fahandriamanan-sys.github.io/cintest/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cintest: record a web journey once, replay it as tests | Faharetana">
+<meta property="og:description" content="Cintest is a free Python tool for testers: record a journey in your web application once, then replay it as functional tests and load tests. Created by DIMBINIAINA ANDRIAMANANA Faharetana Tsiory.">
+<meta property="og:url" content="https://fahandriamanan-sys.github.io/cintest/">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Cintest", "url": "https://fahandriamanan-sys.github.io/cintest/", "description": "Cintest is a free Python tool for testers: record a journey in your web application once, then replay it as functional tests and load tests. Created by DIMBINIAINA ANDRIAMANANA Faharetana Tsiory.", "inLanguage": "en", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/fahandriamanan-sys/cintest", "https://pypi.org/project/cintest/"], "author": {"@type": "Person", "name": "DIMBINIAINA ANDRIAMANANA Faharetana Tsiory", "url": "https://github.com/fahandriamanan-sys"}}</script>
+</head>
+<body>
+<header><span>Cintest</span><a href="fr/" lang="fr" hreflang="fr">Français</a></header>
+<main>
+<h1>Cintest: film a journey once, replay it as many times as you want</h1>
+<p>Cintest (cinema testing) is a free tool for testers. You use your web application in a browser, and Cintest turns what you do into tests. You write no code.</p>
+<p><a href="https://github.com/fahandriamanan-sys/cintest#readme">Read the guide</a></p>
+<h2>Install</h2>
+<pre><code>pip install cintest</code></pre>
+<p class="doux">You need Python 3.10 or newer, on Windows, macOS or Linux.</p>
+<h2>One recording, three results</h2>
+<dl>
+<div><dt>Functional tests</dt><dd>Your journey is replayed in a real browser, with a video, the network details and a clear verdict. <code>cintest play</code></dd></div>
+<div><dt>Load tests</dt><dd>The same journey is replayed by several virtual users, to see how the application holds up. <code>cintest runloadtest</code></dd></div>
+<div><dt>Written test cases</dt><dd>Test cases ready for your team, or for Jira and Xray. <code>cintest generatetestcase</code></dd></div>
+</dl>
+<h2>Tests that anyone can read</h2>
+<pre><code>steps:
+  - click(link, new_order):
+      - fill(field, customer, customer)
+      - click(button, create_order)
+expected:
+  - status(POST, /api/orders, 201)
+  - see(text, order_created)</code></pre>
+<h2>Your tests stay on your computer</h2>
+<p>Recordings, passwords and reports stay with you. Cintest uses Playwright for the browser and Locust for the load.</p>
+<h2>Who created Cintest?</h2>
+<p>Cintest was created by <strong>DIMBINIAINA ANDRIAMANANA Faharetana Tsiory</strong>, a QA tester. It is free and open source, under the MIT licence.</p>
+</main>
+<footer><a href="https://github.com/fahandriamanan-sys/cintest">GitHub</a><a href="https://pypi.org/project/cintest/">PyPI</a><a href="https://github.com/fahandriamanan-sys/cintest/issues">Report a problem</a></footer>
+</body>
+</html>

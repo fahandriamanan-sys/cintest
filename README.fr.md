@@ -2,6 +2,8 @@
 
 **Cinema testing : filmez un parcours une fois, rejouez-le autant de fois que vous voulez.**
 
+Créé par **DIMBINIAINA ANDRIAMANANA Faharetana Tsiory** · [Site web](https://fahandriamanan-sys.github.io/cintest/fr/)
+
 Vous utilisez votre application web dans un navigateur. Cintest enregistre ce que vous faites, puis le transforme en :
 
 | Vous lancez | Vous obtenez |

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cintest : enregistrez un parcours web, rejouez-le en tests | Faharetana</title>
+<meta name="description" content="Cintest est un outil Python gratuit pour les testeurs : enregistrez un parcours web une fois, rejouez-le en tests fonctionnels et en tests de charge. Créé par DIMBINIAINA ANDRIAMANANA Faharetana Tsiory.">
+<meta name="author" content="DIMBINIAINA ANDRIAMANANA Faharetana Tsiory">
+<link rel="canonical" href="https://fahandriamanan-sys.github.io/cintest/fr/">
+<link rel="alternate" hreflang="en" href="https://fahandriamanan-sys.github.io/cintest/">
+<link rel="alternate" hreflang="fr" href="https://fahandriamanan-sys.github.io/cintest/fr/">
+<link rel="alternate" hreflang="x-default" href="https://fahandriamanan-sys.github.io/cintest/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cintest : enregistrez un parcours web, rejouez-le en tests | Faharetana">
+<meta property="og:description" content="Cintest est un outil Python gratuit pour les testeurs : enregistrez un parcours web une fois, rejouez-le en tests fonctionnels et en tests de charge. Créé par DIMBINIAINA ANDRIAMANANA Faharetana Tsiory.">
+<meta property="og:url" content="https://fahandriamanan-sys.github.io/cintest/fr/">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Cintest", "url": "https://fahandriamanan-sys.github.io/cintest/fr/", "description": "Cintest est un outil Python gratuit pour les testeurs : enregistrez un parcours web une fois, rejouez-le en tests fonctionnels et en tests de charge. Créé par DIMBINIAINA ANDRIAMANANA Faharetana Tsiory.", "inLanguage": "fr", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/fahandriamanan-sys/cintest", "https://pypi.org/project/cintest/"], "author": {"@type": "Person", "name": "DIMBINIAINA ANDRIAMANANA Faharetana Tsiory", "url": "https://github.com/fahandriamanan-sys"}}</script>
+</head>
+<body>
+<header><span>Cintest</span><a href="../" lang="en" hreflang="en">English</a></header>
+<main>
+<h1>Cintest : filmez un parcours une fois, rejouez-le autant de fois que vous voulez</h1>
+<p>Cintest (cinema testing) est un outil gratuit pour les testeurs. Vous utilisez votre application web dans un navigateur, et Cintest transforme ce que vous faites en tests. Vous n'écrivez pas de code.</p>
+<p><a href="https://github.com/fahandriamanan-sys/cintest/blob/main/README.fr.md">Lire le guide</a></p>
+<h2>Installer</h2>
+<pre><code>pip install cintest</code></pre>
+<p class="doux">Il faut Python 3.10 ou plus récent, sous Windows, macOS ou Linux.</p>
+<h2>Un enregistrement, trois résultats</h2>
+<dl>
+<div><dt>Tests fonctionnels</dt><dd>Votre parcours est rejoué dans un vrai navigateur, avec une vidéo, le détail des requêtes et un verdict clair. <code>cintest play</code></dd></div>
+<div><dt>Tests de charge</dt><dd>Le même parcours est rejoué par plusieurs utilisateurs virtuels, pour voir si l'application tient. <code>cintest runloadtest</code></dd></div>
+<div><dt>Cas de test rédigés</dt><dd>Des cas de test prêts pour votre équipe, ou pour Jira et Xray. <code>cintest generatetestcase</code></dd></div>
+</dl>
+<h2>Des tests que tout le monde peut lire</h2>
+<pre><code>steps:
+  - click(link, new_order):
+      - fill(field, customer, customer)
+      - click(button, create_order)
+expected:
+  - status(POST, /api/orders, 201)
+  - see(text, order_created)</code></pre>
+<h2>Vos tests restent sur votre ordinateur</h2>
+<p>Les enregistrements, les mots de passe et les rapports restent chez vous. Cintest utilise Playwright pour le navigateur et Locust pour la charge.</p>
+<h2>Qui a créé Cintest ?</h2>
+<p>Cintest a été créé par <strong>DIMBINIAINA ANDRIAMANANA Faharetana Tsiory</strong>, qui travaille dans le test logiciel (QA). Il est gratuit et son code est ouvert, sous licence MIT.</p>
+</main>
+<footer><a href="https://github.com/fahandriamanan-sys/cintest">GitHub</a><a href="https://pypi.org/project/cintest/">PyPI</a><a href="https://github.com/fahandriamanan-sys/cintest/issues">Signaler un problème</a></footer>
+</body>
+</html>

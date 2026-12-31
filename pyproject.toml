@@ -43,7 +43,8 @@ dependencies = [
 dev = ["pytest>=8.0", "pytest-xdist>=3.5", "ruff>=0.6", "build>=1.2", "twine>=6.0"]
 
 [project.urls]
-Homepage = "https://github.com/fahandriamanan-sys/cintest"
+Homepage = "https://fahandriamanan-sys.github.io/cintest/"
+Repository = "https://github.com/fahandriamanan-sys/cintest"
 Issues = "https://github.com/fahandriamanan-sys/cintest/issues"
 Changelog = "https://github.com/fahandriamanan-sys/cintest/blob/main/CHANGELOG.md"
 "Guide en français" = "https://github.com/fahandriamanan-sys/cintest/blob/main/README.fr.md"

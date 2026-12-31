@@ -2,6 +2,8 @@
 
 **Cinema testing: film a journey once, replay it as many times as you want.**
 
+Created by **DIMBINIAINA ANDRIAMANANA Faharetana Tsiory** · [Website](https://fahandriamanan-sys.github.io/cintest/)
+
 You use your web application in a browser. Cintest records what you do, then turns it into:
 
 | You run | You get |
