@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cintest"
+dynamic = ["version"]
+description = "Record a web application once in the browser, then replay it as functional tests (Playwright) and load tests (Locust)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "DIMBINIAINA ANDRIAMANANA Faharetana Tsiory" }]
+requires-python = ">=3.10"
+keywords = ["testing", "qa", "test automation", "playwright", "locust", "load testing", "end-to-end", "recorder", "jira", "xray"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Natural Language :: French",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Testing :: Acceptance",
+    "Topic :: Software Development :: Testing :: Traffic Generation",
+]
+dependencies = [
+    "playwright>=1.63",
+    "locust>=2.31",
+    "pydantic>=2.7",
+    "PyYAML>=6.0.2",
+    "Jinja2>=3.1",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-xdist>=3.5", "ruff>=0.6", "build>=1.2", "twine>=6.0"]
+
+[project.urls]
+Homepage = "https://github.com/fahandriamanan-sys/cintest"
+Issues = "https://github.com/fahandriamanan-sys/cintest/issues"
+Changelog = "https://github.com/fahandriamanan-sys/cintest/blob/main/CHANGELOG.md"
+"Guide en français" = "https://github.com/fahandriamanan-sys/cintest/blob/main/README.fr.md"
+
+[project.scripts]
+cintest = "cintest.__main__:main"
+
+[tool.hatch.version]
+path = "cintest/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cintest"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/cintest", "/tests", "/README.md", "/README.fr.md", "/CHANGELOG.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 140
+
+[tool.ruff.lint]
+select = ["F", "E9"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F811"]

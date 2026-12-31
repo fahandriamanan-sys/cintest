@@ -1,0 +1,16 @@
+# Un bloc = un jeu de données. Le scénario est joué une fois par jeu.
+# {{unique}} : numéro différent à chaque lancement. {{date+14}} : dans 14 jours.
+commande_paris_lyon:
+  client: "1042"
+  type_livraison: "Livraison express"
+  objectif: "Vente directe"
+  description: "AUTO-{{unique}} commande de test"
+  ville_depart: "Paris"
+  ville_arrivee: "Lyon"
+  date_depart: "{{date+14}}"
+  date_retour: "{{date+21}}"
+  nombre_de_colis: "1"
+  transporteur: "test"
+  montant: "90000"
+  piece_jointe: "test_document.pdf"
+  message_succes: "VOTRE MESSAGE DE SUCCÈS"

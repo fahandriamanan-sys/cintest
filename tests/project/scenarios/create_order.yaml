@@ -1,0 +1,46 @@
+name: create_order
+description: Un créateur remplit et envoie une nouvelle commande
+user: creator          # rôle défini dans users.yaml
+pages: [create_order]         # actions disponibles : catalog/create_order.yaml
+data: create_order         # valeurs : data/create_order.yaml
+
+steps:
+  # Client
+  - click(link, nouvelles_commandes)
+  - fill(field, client, client)
+  - click(button, responsable)
+
+  # Type et objectif
+  - click(button, type)
+  - click_text(type_livraison)
+  - click(button, objectif)
+  - select_option(objectif)
+  - fill(field, description, description)
+
+  # Trajet
+  - click(button, simple)
+  - click(button, lieu_depart)
+  - fill(field, recherche_ville, ville_depart)
+  - select_option(ville_depart)
+  - click(button, lieu_arrivee)
+  - fill(field, recherche_ville, ville_arrivee)
+  - select_option(ville_arrivee)
+  - fill(field, date_depart, date_depart)
+  - fill(field, date_retour, date_retour)
+  - check(checkbox, aller_retour)
+  - fill(field, nombre_de_colis, nombre_de_colis)
+
+  # Transport et montant
+  - click(button, express)
+  - fill(field, transporteur, transporteur)
+  - fill(field, montant, montant)
+  - uncheck(checkbox, utilise)
+  - upload(file, piece_jointe, piece_jointe)
+
+  # Envoi réel : retirez les deux # suivants quand le remplissage est bon
+  # - click(button, enregistrer)
+  # - click(button, oui_envoyer)
+
+expected:
+  - see(button, enregistrer)            # à remplacer par la ligne suivante avec l'envoi réel
+  # - see_text(message_succes)

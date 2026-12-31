@@ -1,0 +1,12 @@
+<!doctype html><html lang="{{ langue }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{{ tr('Test cases') }} – {{ application }}</title><style>{% include 'style.css.j2' %}</style></head><body>
+<h1>{{ tr('{0}: test cases', application) }}</h1><p>{{ tr('{0} test case(s), generated on {1} from the automated scenarios.', cas|length, date) }} <button onclick="print()">{{ tr('Print or save as PDF') }}</button></p>
+{% if a_completer %}<div class="diag non-imprime"><strong>{{ tr('To complete') }}</strong><ul>{% for c in a_completer %}<li>{{ c.test.origine }}: {{ ['description' if c.sans_description, 'expected' if c.sans_attendu]|select|join(', ') }}</li>{% endfor %}</ul></div>{% endif %}
+<h2>{{ tr('Contents') }}</h2><div class="t"><table><tr><th>{{ tr('Case') }}</th><th>{{ tr('Title') }}</th><th>{{ tr('Priority') }}</th><th>{{ tr('Roles') }}</th><th>{{ tr('Requirements') }}</th></tr>
+{% for c in cas %}<tr><td><a href="#c{{ loop.index }}">{{ c.id }}</a></td><td>{{ c.titre }}</td><td>{{ c.test.priorite }}</td><td>{{ c.roles|join(', ') }}</td><td>{{ c.test.exigences|join(', ') }}</td></tr>{% endfor %}</table></div>
+{% if exigences %}<h2>{{ tr('Coverage of the requirements') }}</h2><div class="t"><table><tr><th>{{ tr('Requirement') }}</th><th>{{ tr('Test cases') }}</th></tr>{% for e, ids in exigences %}<tr><td>{{ e }}</td><td>{{ ids|join(', ') }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% for c in cas %}<section class="cas" id="c{{ loop.index }}"><h2>{{ c.id }}: {{ c.titre }}</h2>
+<p>{{ tr('Priority: {0}. Role(s): {1}.', c.test.priorite, c.roles|join(', ')) }}{% if c.test.exigences %} {{ tr('Requirements: {0}.', c.test.exigences|join(', ')) }}{% endif %}{% if c.test.prerequis %}<br><strong>{{ tr('Preconditions:') }}</strong> {{ c.test.prerequis }}{% endif %}</p>
+<div class="t"><table><tr><th>#</th><th>Action</th><th>{{ tr('Data') }}</th><th>{{ tr('Expected result') }}</th></tr>
+{% for l in c.lignes %}<tr><td class="n">{{ loop.index }}</td><td>{{ l.action }}</td><td class="h">{{ l.donnee }}</td><td class="h">{{ l.attendu }}</td></tr>{% endfor %}</table></div></section>{% endfor %}
+</body></html>

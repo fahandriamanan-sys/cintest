@@ -1,0 +1,23 @@
+{% set couleurs = {'passed':'ok','probable bug':'ko','test to fix':'at','environment':'at','to check':'at','failed':'ko','blocked':'at','observed':'info','not run':'at'} -%}
+<!doctype html><html lang="{{ langue }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{{ tr('Run summary') }} – {{ application }}</title><style>{% include 'style.css.j2' %}</style></head><body>
+<p class="non-imprime"><a href="../../index.html">{{ tr('Test history') }}</a></p>
+<h1>{{ tr('{0}: run summary', application) }}</h1>
+<p>{{ tr('{0}, duration {1} s, {2}, browser {3}', debut, secondes, url, navigateur) }} <button onclick="print()">{{ tr('Print or save as PDF') }}</button></p>
+<div class="chiffres"><div><b>{{ resultats|length }}</b>test(s)</div>{% for v, n in comptes.items() if n %}<div><b class="{{ couleurs[v] }}">{{ n }}</b>{{ etat(v) }}</div>{% endfor %}</div>
+<h2>{{ tr('Results') }}</h2><div class="t"><table><tr><th>Test</th><th>{{ tr('Role') }}</th><th>{{ tr('Requirements') }}</th><th>{{ tr('Verdict') }}</th><th>{{ tr('Reason') }}</th></tr>
+{% for r in resultats %}<tr><td>{% if r.dossier %}<a href="{{ lien(r) }}">{{ r.test.nom }}</a>{% else %}{{ r.test.nom }}{% endif %}<br><small>{{ r.test.description }}</small></td><td class="c">{{ r.test.utilisateur }}</td><td>{{ r.test.exigences|join(', ') }}</td><td class="c {{ couleurs[r.verdict] }}">{{ etat(r.verdict) }}</td>
+<td>{% if not r.fonctionnel %}{{ tr('The login of a user of this test had already failed.') }}{% else %}{% if r.fonctionnel.echec %}<strong>{{ r.fonctionnel.echec.description }}</strong><br>{{ r.fonctionnel.echec.explication }}{% endif %}{% for x in r.fonctionnel.remarques %}<small>{{ x }}</small>{{ ' ' }}{% endfor %}{% endif %}</td></tr>{% endfor %}</table></div>
+<p><small>{{ tr('"Probable bug": a proof points to the application. "To check": Cintest cannot decide, the video lets you do it. "Test to fix" and "environment": the application is not the cause. "Blocked": a precondition failed, so the tested feature was not checked. "Observed": no expected result is written.') }}</small></p>
+{% if couverture %}<h2>{{ tr('Requirements') }}</h2><div class="t"><table><tr><th>{{ tr('Requirement') }}</th><th>{{ tr('Result') }}</th><th>Tests</th></tr>{% for x in couverture %}<tr><td>{{ x.cle }}</td><td class="c {{ couleurs[x.verdict] }}">{{ etat(x.verdict) }}</td><td>{{ x.tests|join(', ') }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if anomalies %}<h2>{{ tr('Probable bugs') }}</h2><p>{{ tr('{0} ticket(s) proposed, one per cause. Read them again, then copy the text into Jira or import the file', anomalies|length) }} <a href="jira_bugs.csv">jira_bugs.csv</a>.</p>
+{% for a in anomalies %}<h3>{{ a.titre }}</h3><p>{{ tr('Priority: {0}, {1} test(s) concerned', a.priorite, a.tests|length) }} <button onclick="copier(this)">{{ tr('Copy the ticket') }}</button></p><pre>{{ a.texte }}</pre>{% endfor %}{% endif %}
+{% if douteux %}<h2>{{ tr('For you to check') }}</h2><p>{{ tr('Open the report of the test and watch the video: is the screen correct?') }}</p><ul>{% for a in douteux %}<li><strong>{{ a.tests|join(', ') }}</strong><br>{{ a.constate }}
+<details><summary>{{ tr('Yes, the screen is correct') }}</summary><p>{{ tr('The test must be fixed: its selector, its data or its expected result does not match the application.') }}</p></details>
+<details><summary>{{ tr('No, it really is a bug: show the ticket') }}</summary><p><button onclick="copier(this)">{{ tr('Copy the ticket') }}</button></p><pre>{{ a.texte }}</pre></details></li>{% endfor %}</ul>{% endif %}
+{% if a_corriger %}<h2>{{ tr('Failures that are not bugs') }}</h2><ul>{% for r in a_corriger %}<li>{{ r.test.nom }}: {{ r.fonctionnel.echec.origine }}. {{ r.fonctionnel.echec.explication }}</li>{% endfor %}</ul>{% endif %}
+<p class="non-imprime"><a href="junit.xml">junit.xml</a>: {{ tr('results in the JUnit format, for Xray, Jenkins or GitLab.') }}</p>
+<script>
+function copier(b){const pre=b.parentNode.nextElementSibling,s=getSelection(),z=document.createRange();z.selectNodeContents(pre);s.removeAllRanges();s.addRange(z);
+b.textContent=document.execCommand('copy')?{{ tr('Copied')|tojson }}:{{ tr('Selected: press Ctrl+C')|tojson }}}
+</script></body></html>

@@ -1,0 +1,12 @@
+.env
+.venv/
+dist/
+build/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+/reports/
+/generated/
+cintest-*-publication.zip
+publication_avec_nom/

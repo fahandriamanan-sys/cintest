@@ -1,0 +1,8 @@
+application: Demo
+url: ${CINTEST_URL}
+language: fr
+browser: chromium
+timeout_seconds: 15
+load_tests_allowed: false
+max_users: 10
+login: []

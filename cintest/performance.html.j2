@@ -1,0 +1,44 @@
+{% set couleurs = {'passed':'ok','probable bug':'ko','test to fix':'at','environment':'at','to check':'at','failed':'ko','blocked':'at','measured':'info','observed':'info'} -%}
+<!doctype html><html lang="{{ langue }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{{ c.nom }} – {{ etat(verdict) }}</title><style>{% include 'style.css.j2' %}</style></head><body>
+<p><a href="../../index.html">{{ tr('Test history') }}</a></p>
+<h1>Performance {{ c.nom }}: <span class="{{ couleurs[verdict] }}">{{ etat(verdict) }}</span></h1>
+{% if c.description %}<p>{{ c.description }}</p>{% endif %}
+<dl><dt>{{ tr('Run') }}</dt><dd>{{ application }}, {{ url }}, {{ date }}<br>{{ tr('Profile {0}, {1} users at most, {2} s, average pause of {3} s', c.profil, c.utilisateurs, c.duree_secondes, c.pause_secondes) }}</dd>
+<dt>{{ tr('Traffic') }}</dt><dd>{% for s, part in c.scenarios.items() %}{{ s }} ({{ (100 * part / (c.scenarios.values()|sum))|round|int }} %){{ ', ' if not loop.last }}{% endfor %}</dd></dl>
+{% if p.etat != 'done' %}<div class="diag"><strong>{{ tr('The load was not started ({0})', etat(p.etat)) }}</strong><pre>{{ p.details|join('\n') }}</pre></div>
+{% else %}<div class="diag"><strong>{{ p.question }}</strong><br>
+{% if p.limite %}{{ p.limite }}{% elif p.arret %}{{ tr('Run stopped automatically after {0} s.', p.arret) }}{% elif p.reussi %}{{ tr('Yes: all the requests respect the thresholds (p95 of {0} ms, {1} % errors).', c.seuils.p95_ms, c.seuils.erreurs_pct) }}{% else %}{% set l = p.lignes|selectattr('trop_lente')|list|length %}{% set e = p.lignes|selectattr('trop_erreurs')|list|length %}{% if l or e %}{{ tr('No: {0} request(s) too slow, {1} request(s) with too many errors. See the diagnosis.', l, e) }}{% else %}{{ tr('No: at least one goal is not reached, see the diagnosis.') }}{% endif %}{% endif %}
+<br>{{ comparaison }}</div>
+<div class="chiffres"><div><b>{{ p.total.p95 }} ms</b>{{ tr('overall p95') }}</div><div><b>{{ p.total.erreurs_pct }} %</b>{{ tr('errors') }}</div><div><b>{{ p.total.debit }}</b>{{ tr('requests per second') }}</div><div><b>{{ p.total.nombre }}</b>{{ tr('requests') }}</div><div><b>{{ p.ecritures }}</b>{{ tr('successful writes') }}</div></div>
+{% if p.debit %}<p>{{ tr('Throughput goal: {0} scenarios per minute, obtained:', p.debit.vise|round(1)) }} <strong class="{{ 'ok' if p.debit.atteint else 'ko' }}">{{ p.debit.obtenu }}</strong>.</p>{% endif %}
+{% if p.diagnostic %}<h2>{{ tr('Diagnosis') }}</h2><ul>{% for d in p.diagnostic %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+<h2>{{ tr('Evolution during the run') }}</h2><p id="lu" class="non-imprime">{{ tr('Move the mouse over a curve to read the values.') }}</p>
+<div id="courbes" tabindex="0" aria-label="{{ tr('Curves, left and right arrows to browse') }}">{% for x in courbes %}{{ x }}{% endfor %}</div>
+{% if p.paliers %}<div class="t"><table><tr><th>{{ tr('Period') }}</th><th class="n">{{ tr('Users') }}</th><th class="n">p95</th><th class="n">{{ tr('Throughput') }}</th><th class="n">{{ tr('Errors') }}</th><th>{{ tr('Thresholds') }}</th></tr>
+{% for x in p.paliers %}<tr><td>{{ x.debut }} – {{ x.fin }} s</td><td class="n">{{ x.utilisateurs }}</td><td class="n">{{ x.p95 }} ms</td><td class="n">{{ x.debit }}/s</td><td class="n">{{ x.erreurs_pct }} %</td><td class="{{ 'ok' if x.tenu else 'ko' }}">{{ tr('within') if x.tenu else tr('exceeded') }}</td></tr>{% endfor %}</table></div>
+<p><small>{{ tr('All requests together, without the start of each period.') }}</small></p>{% endif %}
+{% if p.temoin %}<h2>{{ tr('What a person experiences during the load') }}</h2><div class="t"><table><tr><th>{{ tr('Scenario played in the browser') }}</th><th class="n">{{ tr('Alone') }}</th><th class="n">{{ tr('During the load') }}</th><th class="n">{{ tr('Worst try') }}</th><th class="n">{{ tr('Successful tries') }}</th><th class="n">{{ tr('Failures') }}</th><th>{{ tr('Most slowed steps') }}</th></tr>
+{% for x in p.temoin %}<tr><td>{{ x.nom }}</td><td class="n">{{ x.seul ~ ' ms' if x.seul is not none }}</td><td class="n">{{ x.charge ~ ' ms' if x.charge is not none }}</td><td class="n">{{ x.pire ~ ' ms' if x.pire is not none }}</td><td class="n">{{ x.essais }}</td><td class="n {{ 'ko' if x.echecs }}">{{ x.echecs }}</td><td>{% for e in x.etapes %}{{ tr('{0}. {1}: {2} ms, then {3} ms', e.etape, e.description, e.seul, e.charge) }}<br>{% else %}{{ tr('No notable slowdown') }}{% endfor %}</td></tr>{% endfor %}</table></div>
+<p><small>{{ tr('Time of the scenario on the screen, without the login: network, server and display.') }}</small></p>{% endif %}
+<h2>{{ tr('Complete scenarios') }}</h2><div class="t"><table><tr><th>{{ tr('Scenario') }}</th><th class="n">{{ tr('Completed runs') }}</th><th class="n">{{ tr('Interrupted') }}</th><th class="n">{{ tr('Refused logins') }}</th><th class="n">{{ tr('Median server time') }}</th><th class="n">{{ tr('p95 server time') }}</th></tr>
+{% for x in p.parcours %}<tr><td>{{ x.nom }}</td><td class="n">{{ x.termines }}</td><td class="n {{ 'ko' if x.echecs }}">{{ x.echecs }}</td><td class="n {{ 'ko' if x.refus }}">{{ x.refus }}</td><td class="n">{{ x.mediane ~ ' ms' if x.mediane is not none }}</td><td class="n {{ 'ko' if x.trop_long }}">{{ x.p95 ~ ' ms' if x.p95 is not none }}</td></tr>{% endfor %}</table></div>
+<p><small>{{ tr('Total of the requests of a scenario, sent one after the other and without the pauses.') }}</small></p>
+<h2>{{ tr('Requests') }}</h2><div class="t"><table><tr><th>{{ tr('Scenario and step') }}</th><th>{{ tr('Request') }}</th><th class="n">{{ tr('Number') }}</th><th class="n">{{ tr('Alone (browser)') }}</th><th class="n">{{ tr('Median') }}</th><th class="n">p95</th><th class="n">p99</th><th class="n">Max</th><th class="n">{{ tr('Errors') }}</th><th class="n">{{ tr('Previous run') }}</th></tr>
+{% for x in p.lignes %}<tr><td>{{ tr('{0}, step {1}', x.scenario, x.etape) }}<br><small>{{ x.description }}</small></td><td>{{ x.requete }}</td><td class="n">{{ x.nombre }}</td><td class="n">{{ x.seul_ms }} ms</td><td class="n">{{ x.mediane }} ms</td>
+<td class="n {{ 'ko' if x.trop_lente }}">{{ x.p95 }} ms</td><td class="n">{{ x.p99 }} ms</td><td class="n">{{ x.maximum }} ms</td><td class="n {{ 'ko' if x.trop_erreurs }}">{{ x.erreurs_pct }} %</td><td class="n {{ 'at' if x.degradee }}">{{ '%+d %%'|format(x.ecart_pct) if x.ecart_pct is defined }}</td></tr>{% endfor %}</table></div>
+{% if p.erreurs %}<pre>{{ p.erreurs|join('\n') }}</pre>{% endif %}
+<p><a href="locust.html">{{ tr('Detailed Locust report') }}</a></p>
+<script>
+const serie={{ p.serie|tojson }},a={{ axes|tojson }},zone=document.getElementById('courbes'),lu=document.getElementById('lu');let i=0;
+function lire(n){i=Math.max(0,Math.min(serie.length-1,n));const p=serie[i],x=a.gauche+p.t/Math.max(serie.at(-1).t,1)*(a.droite-a.gauche);
+zone.querySelectorAll('.r').forEach(r=>{r.setAttribute('x1',x);r.setAttribute('x2',x);r.setAttribute('visibility','visible')});
+lu.textContent=[p.t,p.utilisateurs,p.p95??'–',p.debit,p.erreurs].reduce((s,v,n)=>s.replace('{'+n+'}',v),{{ tr('At {0} s: {1} users, p95 {2} ms, {3} requests/s, {4} errors/s')|tojson }})}
+zone.addEventListener('pointermove',e=>{const s=e.target.closest('svg');if(!s||!serie.length)return;const b=s.getBoundingClientRect();
+const t=((e.clientX-b.left)/b.width*a.largeur-a.gauche)/(a.droite-a.gauche)*serie.at(-1).t;
+lire(serie.reduce((m,p,n)=>Math.abs(p.t-t)<Math.abs(serie[m].t-t)?n:m,0))});
+zone.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();lire(i+d)}});
+</script>{% endif %}
+<h2>{{ tr('Good to know') }}</h2><ul><li>{{ tr('Functional tests played before the load:') }} {% for r in fonctionnels %}{% if r.lien %}<a href="{{ r.lien }}">{{ r.nom }}</a> ({{ etat(r.verdict) }}){{ ', ' if not loop.last }}{% endif %}{% endfor %}</li>
+<li>{{ tr('These times measure the server and the network (VPN included), not the display in the browser.') }}</li>{% for a in avertissements %}<li>{{ a }}</li>{% endfor %}</ul>
+</body></html>

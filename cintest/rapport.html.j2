@@ -1,0 +1,32 @@
+{% set couleurs = {'passed':'ok','probable bug':'ko','test to fix':'at','environment':'at','to check':'at','failed':'ko','passed':'ok','failed':'ko','observed':'info','blocked':'at'} -%}
+<!doctype html><html lang="{{ langue }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{{ f.nom }} – {{ etat(verdict) }}</title><style>{% include 'style.css.j2' %}</style></head><body>
+<p><a href="../../index.html">{{ tr('Test history') }}</a></p>
+<h1>{{ f.nom }}: <span class="{{ couleurs[verdict] }}">{{ etat(verdict) }}</span></h1>
+<dl><dt>Description</dt><dd>{{ f.description or tr('Not filled in') }}</dd>
+<dt>{{ tr('Expected result') }}</dt><dd>{% if f.attendus %}<ul>{% for a in f.attendus %}<li>{{ a }}</li>{% endfor %}</ul>{% else %}{{ tr('None: this test observes the application, without saying whether its behaviour is correct.') }}{% endif %}</dd>
+<dt>{{ tr('Run') }}</dt><dd>{{ application }}, {{ url }}, {{ date }}<br>{{ tr('User: {0}', f.utilisateur) }}{% if f.jeu %}<br>{{ tr('Data set: {0}', f.jeu) }}{% endif %}</dd>
+{% if test.reference or test.cle_jira or test.exigences %}<dt>{{ tr('Traceability') }}</dt><dd>{{ [test.reference, test.cle_jira]|select|join(', ') }}{% if test.exigences %} {{ tr('Requirements: {0}.', test.exigences|join(', ')) }}{% endif %}</dd>{% endif %}
+{% if test.appels %}<dt>{{ tr('Scenarios called') }}</dt><dd><ul>{% for b in test.appels %}<li>{{ tr('{0}, user: {1}', b.nom, b.utilisateur) }}{% if b.jeu %}, {{ tr('data: {0}', b.jeu) }}{% endif %}</li>{% endfor %}</ul></dd>{% endif %}</dl>
+{% if echec %}<div class="diag">{% for e in f.echecs %}<p><strong class="{{ couleurs[verdict] }}">{{ tr('Missing expected result, step {0}: {1}', e.numero, e.description) if e.verification else tr('Stopped at step {0}: {1}', e.numero, e.description) }}</strong><br>{{ tr('Probable origin:') }} <strong>{{ e.origine }}</strong><br>{{ e.explication }}</p>{% endfor %}</div>{% endif %}
+{% if f.conseil %}<p><strong>{{ tr('To do:') }}</strong> {{ f.conseil }}</p>{% endif %}
+{% if f.remarques %}<div class="diag"><strong>{{ tr('Good to know') }}</strong><ul>{% for x in f.remarques %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+<h2>{{ tr('Steps') }}</h2>
+<div class="t"><table><tr><th>{{ tr('Step') }}</th><th>Action</th><th>{{ tr('Data used') }}</th><th>{{ tr('HTTP response') }}</th><th>{{ tr('Result') }}</th><th class="n">{{ tr('Duration') }}</th></tr>
+{% for e in f.etapes %}{% if test.appels and loop.changed(e.bloc.numero) %}<tr><th colspan="6" class="bloc">{{ tr('Test: {0}, with the user {1}', e.bloc.nom, e.bloc.utilisateur) if e.bloc.principal else tr('Precondition: {0}, with the user {1}', e.bloc.nom, e.bloc.utilisateur) }}</th></tr>{% endif %}<tr><td class="c">{{ e.numero }}{{ ' ' ~ tr('(login)') if e.connexion }}</td><td{% if e.profondeur %} style="padding-left:{{ 10 + 18 * e.profondeur }}px"{% endif %}>{{ e.description }}{% if e.erreur %}<details><summary>{{ tr('Technical detail') }}</summary><pre>{{ e.erreur }}</pre></details>{% endif %}</td>
+<td>{{ e.donnee }}</td><td class="h">{{ e.http }}</td><td class="c {{ couleurs.get(e.statut,'') }}">{{ etat(e.statut, 'step') }}</td><td class="n">{{ e.duree_ms ~ ' ms' if e.debut }}</td></tr>{% endfor %}</table></div>
+{% if f.etapes|selectattr('statut','equalto','skipped')|list %}<p>{{ tr('A step is "skipped" when its value is "skip" in the data file.') }}</p>{% endif %}
+<h2>{{ tr('Network: requests of the browser') }}</h2>
+{% set erreurs = f.echanges|selectattr('en_erreur')|list %}<p>{{ tr('{0} request(s).', f.echanges|length) }} <span class="{{ 'ko' if erreurs }}">{{ tr('{0} in error.', erreurs|length) }}</span> {{ tr('{0} static file(s) without detail. Secrets are masked. Click a request to see its detail.', f.statiques) }} <a href="network.json">{{ tr('JSON version for the developers') }}</a></p>
+{% for x in f.echanges %}<details class="req"{{ ' open' if x.en_erreur and x.methode != 'GET' }}><summary><b class="{{ 'ko' if x.en_erreur else 'ok' }}">{{ x.code }}</b> <b>{{ x.methode }}</b> {{ x.chemin }} <small>{{ tr('{0}, step {1}, {2} ms', x.utilisateur, x.etape, x.duree_ms) }}</small></summary>
+<dl><dt>URL</dt><dd>{{ x.url }}</dd>{% if x.erreur %}<dt>{{ tr('Network error') }}</dt><dd>{{ x.erreur }}</dd>{% endif %}
+<dt>{{ tr('Type and times') }}</dt><dd>{{ x.genre }}{% if x.temps %} ; {{ x.temps }}{% endif %}</dd>
+{% if x.envoye %}<dt>{{ tr('Payload sent') }}</dt><dd><pre>{{ x.envoye }}</pre></dd>{% endif %}
+<dt>{{ tr('Server response') }}</dt><dd><pre>{{ x.recu or tr('No content') }}</pre></dd></dl>
+<details><summary>{{ tr('Headers') }}</summary><strong>{{ tr('Request') }}</strong><pre>{% for n, v in x.entetes_envoyes %}{{ n }}: {{ v }}
+{% endfor %}</pre><strong>{{ tr('Response') }}</strong><pre>{% for n, v in x.entetes_recus %}{{ n }}: {{ v }}
+{% endfor %}</pre></details></details>
+{% endfor %}
+<h2>{{ tr('Browser console') }}</h2>{% if f.console %}<pre>{{ f.console|join('\n') }}</pre>{% else %}<p>{{ tr('No message.') }}</p>{% endif %}
+<h2>{{ tr('Evidence') }}</h2>{% for v, qui in f.videos %}<h3>{{ qui }}</h3><video controls preload="metadata" src="{{ v }}"></video>{% else %}<p>{{ tr('No video recorded.') }}</p>{% endfor %}
+</body></html>

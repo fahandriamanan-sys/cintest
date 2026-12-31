@@ -1,0 +1,8 @@
+{% set couleurs = {'passed':'ok','probable bug':'ko','test to fix':'at','environment':'at','to check':'at','failed':'ko','observed':'info','measured':'info','blocked':'at'} -%}
+<!doctype html><html lang="{{ langue }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{{ tr('Cintest history') }}</title><style>{% include 'style.css.j2' %}</style></head><body>
+<h1>{{ tr('{0}: test history', application) }}</h1>
+{% if campagnes %}<details><summary>{{ tr('Run summaries ({0})', campagnes|length) }}</summary><ul>{% for c in campagnes %}<li><a href="{{ c.lien }}">{{ c.nom }}</a></li>{% endfor %}</ul></details>{% endif %}
+<div class="t"><table><tr><th>Date</th><th>{{ tr('Scenario') }}</th><th>{{ tr('User') }}</th><th>{{ tr('Data set') }}</th><th>Type</th><th>{{ tr('Verdict') }}</th></tr>
+{% for x in executions %}<tr><td class="c"><a href="{{ x.lien }}">{{ x.quand }}</a></td><td>{{ x.scenario }}<br><small>{{ x.description }}</small></td><td>{{ x.user }}</td><td>{{ x.dataset }}</td><td>{{ etat(x.type) }}</td><td class="{{ couleurs.get(x.verdict,'') }}">{{ etat(x.verdict) }}</td></tr>{% endfor %}
+</table></div></body></html>

@@ -1,0 +1,11 @@
+# Un rôle = un compte de test. Les vraies valeurs restent dans .env.
+creator:
+  description: Creates and sends orders
+  username: ${TEST_USER}
+  password: ${TEST_PASSWORD}
+
+# Pour ajouter un rôle : retirez les # et ajoutez les deux variables dans .env
+# consultant:
+#   description: Recherche et consulte des commandes
+#   username: ${CONSULTANT_USER}
+#   password: ${CONSULTANT_PASSWORD}
