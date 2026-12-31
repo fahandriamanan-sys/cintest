@@ -341,8 +341,13 @@ def _executer_attendus(s, groupe: list, cfg: Config):
     for _, res in restants:
         res.duree_ms, repere = round((time.time() - repere) * 1000), time.time()
     s.page.set_default_timeout(cfg.delai_max_secondes * 1000)
-    if absences:
+    statuts = [x for x in presences if x[0].etape.action == "status" and x[1].statut == "passed"]
+    if absences or statuts:
         s.stabiliser()
+        s.reseau.calme(s.page)
+    # Un code HTTP est relu : une dernière réponse, arrivée après les autres, peut être en erreur.
+    for pas, res in statuts:
+        _executer(s.page, pas.etape, res, cfg, s.reseau)
     for pas, res in absences:
         res.debut = time.time()
         _executer(s.page, pas.etape, res, cfg, s.reseau)
@@ -498,6 +503,8 @@ def executer_parcours(navigateur, test: Test, cfg: Config, dossier: Path, tempor
             if res is derniere:
                 deja = _deja_visibles(s.page, finales)
             s.reseau.fenetres.prevoir(etape, [p.etape for p, _ in couples[i:] if p.bloc is pas.bloc and not p.attendu])
+            if navigateur.cintest_ralenti and not s.page.is_closed():
+                s.page.wait_for_timeout(navigateur.cintest_ralenti)
             refus = len(s.reseau.fenetres.refusees)
             res.debut = time.time()
             if getattr(etape, "attribut", "") and not etape.passive:
@@ -509,7 +516,8 @@ def executer_parcours(navigateur, test: Test, cfg: Config, dossier: Path, tempor
                 resultat.remarques.append(tr("The window \"{0}\" opened during \"{1}\". Cintest clicked Cancel. To accept it, add \"- answer(yes)\" "
                                              "under this step.", message, res.description))
             res.donnee = etape.donnee_affichee() if res.origine != TEST else ""
-            if cfg.video and not s.page.is_closed():      # rend la vidéo lisible, hors mesure
+            # Rend la vidéo lisible, hors mesure. Jamais avant une vérification : un message bref serait raté.
+            if cfg.video and not s.page.is_closed() and not any(p.attendu for p, _ in couples[i:i + 1]):
                 s.page.wait_for_timeout(400)
             if res.statut == "failed":
                 break

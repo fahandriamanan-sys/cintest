@@ -54,7 +54,7 @@ def ecran_disponible() -> bool:
 
 def ouvrir(pw, cfg: Config, visible: bool, ralenti: int = 0):
     famille, programme = choisir(cfg)
-    options = {"headless": not visible, "slow_mo": ralenti if visible else 0}
+    options = {"headless": not visible}
     if programme:
         options["executable_path"] = programme
     if famille == "firefox":
@@ -70,6 +70,8 @@ def ouvrir(pw, cfg: Config, visible: bool, ralenti: int = 0):
                "Run \"cintest install\", then try again. In config.yaml, keep \"browser: chromium\".\n"
                "{1}", programme or tr("Playwright Chromium"), detail))
     nav.cintest_visible = visible
+    # Pas « slow_mo » : il ralentirait aussi les vérifications, qui rateraient un message bref.
+    nav.cintest_ralenti = ralenti if visible else 0
     return nav
 
 

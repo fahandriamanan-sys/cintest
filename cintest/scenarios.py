@@ -413,7 +413,7 @@ def _piece_jointe(nom: str) -> str:
     dossier = RACINE / "files"
     for chemin in (dossier / nom, RACINE / nom):
         if chemin.is_file():
-            return str(chemin.relative_to(RACINE)) if chemin.is_relative_to(RACINE) else str(chemin)
+            return chemin.relative_to(RACINE).as_posix() if chemin.is_relative_to(RACINE) else str(chemin)
     presents = [f.name for f in dossier.glob("*") if f.is_file() and not f.name.startswith(".")]
     raise ErreurCintest(tr("attachment \"{0}\" missing from the files/ folder. {1}", nom, suggestion(nom, presents)))
 

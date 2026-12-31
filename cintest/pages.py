@@ -718,7 +718,7 @@ def renommer_donnees(nom: str, noms: dict[str, str]) -> list[str]:
         apres = changer(avant)
         if apres != avant:
             f.write_text(apres, encoding="utf-8")
-            modifies.append(str(f.relative_to(RACINE)))
+            modifies.append(f.relative_to(RACINE).as_posix())
     return modifies
 
 

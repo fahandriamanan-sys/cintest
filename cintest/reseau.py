@@ -460,6 +460,16 @@ class Reseau:
         t = v.requete.timing["startTime"] / 1000
         return next((a for d, a in reversed(self.actions) if d <= t + 0.005), "")
 
+    def calme(self, page, delai_s: float = 3, repos_s: float = 0.4):
+        """Attend que toutes les réponses soient arrivées et qu'aucune requête ne parte pendant un court repos."""
+        fin, vues, depuis = time.time() + delai_s, -1, time.time()
+        while time.time() < fin and not page.is_closed():
+            if len(self.vues) != vues or any(not (v.reponse or v.echec) for v in self.vues):
+                vues, depuis = len(self.vues), time.time()
+            elif time.time() - depuis >= repos_s:
+                return
+            page.wait_for_timeout(50)
+
     def attendre(self, page, methode: str, chemin: str, delai_s: int) -> list[Vue]:
         """Attend que les requêtes demandées soient parties et aient toutes leur réponse."""
         fin = time.time() + delai_s

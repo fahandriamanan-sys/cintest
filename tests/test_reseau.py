@@ -128,6 +128,26 @@ def test_statut_en_erreur(ticket, code, origine):
     assert "détail de la panne" in ticket.rapport() and f"HTTP : {code}" in ticket.sortie
 
 
+def test_derniere_reponse_en_erreur(ticket, monkeypatch):
+    """Trois envois : la dernière réponse arrive après les autres et en erreur. Le test ne doit pas réussir."""
+    import time
+    normal, recus = ticket.application.do_POST, []
+
+    def do_POST(self):
+        if self.path != "/api/tickets":
+            return normal(self)
+        recus.append(1)
+        if len(recus) < 3:
+            return normal(self)
+        self.corps()
+        time.sleep(0.6)
+        self.rep(500, "{}", "application/json")
+    monkeypatch.setattr(ticket.application, "do_POST", do_POST)
+    ticket.ecrire(["status(POST, /api/tickets, 201)"], fois=3)
+    assert ticket.lancer("play", "t") == 1
+    assert len(recus) == 3 and "500" in ticket.sortie
+
+
 def test_requete_jamais_partie_et_connexion_seule(ticket):
     ticket.ecrire(["status(DELETE, /api/tickets, 204)"])
     assert ticket.lancer("play", "t") == 1

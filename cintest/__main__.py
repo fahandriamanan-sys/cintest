@@ -105,7 +105,7 @@ def cahier(cfg):
     if not tests:
         return False
     for f in livrables.ecrire_cahier(cfg, tests):
-        print(tr("Created: {0}", f.relative_to(RACINE)))
+        print(tr("Created: {0}", f.relative_to(RACINE).as_posix()))
     return True
 
 

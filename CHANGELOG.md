@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- With a visible browser, a message shown for a short time was sometimes missed: checks are no longer slowed down.
+- An HTTP code is read again when all the responses have arrived, so that a late error cannot be missed.
+- On Windows, paths are shown the same way as on other systems.
+- Links to the source code and to the page where problems are reported.
+
 ## 0.1.0
 
 First public version.
